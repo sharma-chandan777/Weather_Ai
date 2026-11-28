@@ -12,7 +12,7 @@ public class AirQualityApiClient {
         this.weatherApiClient = weatherApiClient;
     }
 
-    public String getAirQuality(double latitude, double longitude) {
-        return weatherApiClient.getWeather(latitude, longitude);
+    public String getAirQuality(String city) {
+        return weatherApiClient.getWeatherByCity(city);
     }
 }

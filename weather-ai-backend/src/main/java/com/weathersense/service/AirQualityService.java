@@ -4,7 +4,6 @@ package com.weathersense.service;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.weathersense.client.AirQualityApiClient;
-import com.weathersense.client.GeocodingApiClient;
 import com.weathersense.dto.AirQualityResponse;
 import org.springframework.stereotype.Service;
 
@@ -12,45 +11,24 @@ import org.springframework.stereotype.Service;
 public class AirQualityService {
 
     private final AirQualityApiClient airQualityApiClient;
-    private final GeocodingApiClient geocodingApiClient;
     private final ObjectMapper objectMapper;
 
     public AirQualityService(
             AirQualityApiClient airQualityApiClient,
-            GeocodingApiClient geocodingApiClient,
             ObjectMapper objectMapper
     ) {
         this.airQualityApiClient = airQualityApiClient;
-        this.geocodingApiClient = geocodingApiClient;
         this.objectMapper = objectMapper;
     }
 
     public AirQualityResponse getAirQuality(String city) {
 
         try {
-            JsonNode results = objectMapper
-                    .readTree(geocodingApiClient.searchCity(city))
-                    .path("results");
+            String response = airQualityApiClient.getAirQuality(city);
 
-            if (!results.isArray() || results.isEmpty()) {
-                throw new IllegalArgumentException("City not found: " + city);
-            }
+            JsonNode root = objectMapper.readTree(response);
 
-            JsonNode location = results.get(0);
-
-            double latitude = location.path("lat").asDouble();
-            double longitude = location.path("lon").asDouble();
-
-            String actualCity = location.path("name").asText(city);
-
-            String response = airQualityApiClient.getAirQuality(
-                    latitude, longitude
-            );
-
-            JsonNode current = objectMapper
-                    .readTree(response)
-                    .path("current");
-
+            JsonNode current = root.path("current");
             JsonNode airQuality = current.path("air_quality");
 
             if (!airQuality.isObject()
@@ -60,25 +38,29 @@ public class AirQualityService {
                 );
             }
 
+            String actualCity = root.path("location")
+                    .path("name").asText(city);
+
             double aqi = airQuality.path("us-epa-index").asDouble();
             double pm25 = airQuality.path("pm2_5").asDouble(0);
             double pm10 = airQuality.path("pm10").asDouble(0);
             double co = airQuality.path("co").asDouble(0);
 
             String status = getAQIStatus(aqi);
-            String description = getAQIDescription(status);
 
             return new AirQualityResponse(
                     actualCity,
                     aqi,
                     status,
-                    description,
+                    getAQIDescription(status),
                     pm25,
                     pm10,
                     co
             );
 
         } catch (Exception e) {
+            e.printStackTrace();
+
             throw new RuntimeException(
                     "Unable to fetch air quality for " + city, e
             );

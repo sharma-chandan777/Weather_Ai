@@ -14,6 +14,39 @@ public class WeatherApiClient {
     private final ApiRequestStats apiRequestStats;
     private final String apiKey;
 
+    public String getWeatherByCity(String city) {
+
+        apiRequestStats.recordRequest();
+
+        try {
+            String response = restClient.get()
+                    .uri(uriBuilder -> uriBuilder
+                            .path("/v1/current.json")
+                            .queryParam("key", apiKey)
+                            .queryParam("q", city)
+                            .queryParam("aqi", "yes")
+                            .build())
+                    .retrieve()
+                    .body(String.class);
+
+            if (response == null || response.isBlank()) {
+                throw new IllegalStateException("Empty WeatherAPI response");
+            }
+
+            apiRequestStats.recordSuccess();
+            return response;
+
+        } catch (HttpClientErrorException.TooManyRequests e) {
+            apiRequestStats.recordRateLimit();
+            apiRequestStats.recordFailure();
+            throw e;
+
+        } catch (Exception e) {
+            apiRequestStats.recordFailure();
+            throw new RuntimeException("WeatherAPI AQI request failed", e);
+        }
+    }
+
     public WeatherApiClient(
             ApiRequestStats apiRequestStats,
             @Value("${weather.api.key}") String apiKey
