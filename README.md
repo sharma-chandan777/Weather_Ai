@@ -20,9 +20,9 @@ The application integrates a React frontend with a Spring Boot backend to retrie
 
 Instead of simply displaying temperature, WeatherSense also provides air quality information, agricultural recommendations and an AI assistant experience.
 
-#### ✨ Key Features
+# ✨ Key Features
 
-#### Feature	Description
+# Feature	Description
 🌤️ Current Weather	Live temperature, feels-like temperature, humidity and wind speed
 📅 5-Day Forecast	Daily maximum and minimum temperatures with weather conditions
 🌙 Day & Night Visualization	Dynamic weather presentation based on daytime and nighttime conditions
@@ -57,7 +57,7 @@ External APIs
 Open-Meteo Weather API
 Open-Meteo Geocoding API
 
-#### 🏗️ System Architecture
+# 🏗️ System Architecture
 WeatherSense follows a layered architecture where the frontend communicates with the Spring Boot backend through REST endpoints.
 
 
@@ -137,7 +137,7 @@ React components display the weather dashboard and insights.
 📂 Project Structure
 Frontend Architecture
 
-text*
+```text
 frontend/
 │
 ├── assets/
@@ -169,7 +169,7 @@ services/ – API communication and data handling.
 utils/ – Weather code mapping and AQI status utilities.
 Backend Architecture
 
-text*
+```text
 backend/
 │
 └── src/
