@@ -22,24 +22,64 @@ export const mapWmoToCondition = (code) => {
 export const getWeatherDetails = (code) => mapWmoToCondition(code);
 
 // 2. Air Quality Index (AQI) Status Mapping
+
 export const getAqiStatus = (aqi) => {
-  if (aqi == null || isNaN(aqi)) {
-    return { status: "Unknown", color: "text-gray-500", description: "AQI data unavailable." };
+  if (aqi == null || isNaN(aqi) || aqi < 1 || aqi > 6) {
+    return {
+      status: "Unknown",
+      color: "text-gray-500",
+      description: "AQI data unavailable."
+    };
   }
-  if (aqi <= 50) {
-    return { status: "Good", color: "text-emerald-500", description: "Air quality is satisfactory and poses little risk." };
+
+  if (aqi === 1) {
+    return {
+      status: "Good",
+      color: "text-emerald-500",
+      description: "Air quality is satisfactory and poses little risk."
+    };
   }
-  if (aqi <= 100) {
-    return { status: "Moderate", color: "text-amber-500", description: "Acceptable air quality for most individuals." };
+
+  if (aqi === 2) {
+    return {
+      status: "Moderate",
+      color: "text-amber-500",
+      description: "Acceptable air quality for most individuals."
+    };
   }
-  if (aqi <= 150) {
-    return { status: "Unhealthy for Sensitive Groups", color: "text-orange-500", description: "General public not likely affected, sensitive groups may experience irritation." };
+
+  if (aqi === 3) {
+    return {
+      status: "Poor",
+      color: "text-orange-500",
+      description: "Sensitive individuals should reduce prolonged outdoor activity."
+    };
   }
-  if (aqi <= 200) {
-    return { status: "Unhealthy", color: "text-red-500", description: "Everyone may begin to experience health effects." };
+
+  if (aqi === 4) {
+    return {
+      status: "Unhealthy",
+      color: "text-red-500",
+      description: "Reduce prolonged outdoor exertion."
+    };
   }
-  return { status: "Hazardous", color: "text-purple-600", description: "Health warning of emergency conditions." };
+
+  if (aqi === 5) {
+    return {
+      status: "Very Unhealthy",
+      color: "text-purple-600",
+      description: "Avoid prolonged outdoor activities."
+    };
+  }
+
+  return {
+    status: "Hazardous",
+    color: "text-purple-700",
+    description: "Avoid outdoor exertion and follow local health guidance."
+  };
 };
+
+
 
 // Component level helper alias
 export const getAQIStatus = (aqi) => getAqiStatus(aqi);

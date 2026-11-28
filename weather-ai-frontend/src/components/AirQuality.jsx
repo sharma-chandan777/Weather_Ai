@@ -14,7 +14,9 @@ function AirQuality({
   const { status, color } = getAQIStatus(numericAQI);
 
   // Dynamic progress bar width calculation (Max capped at 100%)
-  const barWidth = numericAQI != null ? Math.min((numericAQI / 500) * 100, 100) : 0;
+    const barWidth = numericAQI != null
+        ? Math.min((numericAQI / 6) * 100, 100)
+        : 0;
 
   return (
     <section className="weather-card air-card">
