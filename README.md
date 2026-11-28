@@ -159,16 +159,8 @@ frontend/
 │   └── weatherApi
 │
 └── utils/
-    └── weatherUtils
-Folder responsibilities:
-
-assets/ – Static assets and visual resources.
-components/ – Reusable UI components.
-pages/ – Main application pages.
-services/ – API communication and data handling.
-utils/ – Weather code mapping and AQI status utilities.
-Backend Architecture
-
+    └── weatherUtils```text
+# Backend Folder Structure 
 ```text
 backend/
 │
