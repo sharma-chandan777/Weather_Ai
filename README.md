@@ -1,5 +1,5 @@
-############ 🌦️ WeatherSense
-Weather Intelligence. Smarter Decisions.
+######  🌦️ WeatherSense
+ #### Weather Intelligence. Smarter Decisions.
 <p align="center">
 <b>A Smart Weather Monitoring & Intelligence Platform</b>
 <br/>
@@ -13,16 +13,16 @@ Real-time weather updates, air quality monitoring, agricultural insights and an 
 <img src="https://img.shields.io/badge/API-Open--Meteo-2563EB?style=for-the-badge" />
 </p>
 
-🌍 About The Project
+#### 🌍 About The Project
 WeatherSense is a full-stack weather intelligence application designed to provide users with useful weather information and environmental insights through a modern and interactive dashboard.
 
 The application integrates a React frontend with a Spring Boot backend to retrieve weather information from external APIs and transform it into meaningful data.
 
 Instead of simply displaying temperature, WeatherSense also provides air quality information, agricultural recommendations and an AI assistant experience.
 
-✨ Key Features
+#### ✨ Key Features
 
-Feature	Description
+#### Feature	Description
 🌤️ Current Weather	Live temperature, feels-like temperature, humidity and wind speed
 📅 5-Day Forecast	Daily maximum and minimum temperatures with weather conditions
 🌙 Day & Night Visualization	Dynamic weather presentation based on daytime and nighttime conditions
@@ -56,38 +56,75 @@ Spring RestClient
 External APIs
 Open-Meteo Weather API
 Open-Meteo Geocoding API
-🏗️ System Architecture
+
+#### 🏗️ System Architecture
 WeatherSense follows a layered architecture where the frontend communicates with the Spring Boot backend through REST endpoints.
 
 
-mermaid
-flowchart TD
-    U["👤 User"] --> FE["🌐 React Frontend"]
+flowchart TB
 
-    FE --> P["📄 Pages & Components"]
-    P --> S["Weather API Service"]
+    USER([User])
 
-    S -->|"HTTP Requests"| C["⚙️ Spring Boot REST API"]
+    subgraph FRONTEND["FRONTEND | React"]
+        direction TB
+        UI["React Application"]
+        PAGES["Pages & Components"]
+        API["Weather API Service"]
 
-    C --> CT["REST Controller"]
-    CT --> SV["Weather Service"]
+        UI --> PAGES
+        PAGES --> API
+    end
 
-    SV --> CL["Weather API Client"]
-    SV --> GL["Geocoding API Client"]
+    subgraph BACKEND["BACKEND | Spring Boot"]
+        direction TB
+        CONTROLLER["REST Controller"]
+        SERVICE["Weather Service"]
 
-    CL --> WM["☀️ Open-Meteo Weather API"]
-    GL --> GC["📍 Open-Meteo Geocoding API"]
+        subgraph CLIENTS["API Clients"]
+            direction LR
+            WC["Weather API Client"]
+            GC["Geocoding API Client"]
+        end
 
-    SV --> DTO["📦 DTO Responses"]
-    DTO --> FE
+        DTO["Response DTOs"]
 
-    style U fill:#f59e0b,color:#111827
-    style FE fill:#2563eb,color:#ffffff
-    style C fill:#7c3aed,color:#ffffff
-    style SV fill:#0d9488,color:#ffffff
-    style WM fill:#059669,color:#ffffff
-    style GC fill:#059669,color:#ffffff
-    style DTO fill:#d97706,color:#ffffff
+        CONTROLLER --> SERVICE
+        SERVICE --> WC
+        SERVICE --> GC
+        SERVICE --> DTO
+    end
+
+    subgraph THIRD_PARTY["EXTERNAL SERVICES"]
+        direction LR
+        WEATHER["Open-Meteo Weather API"]
+        GEO["Open-Meteo Geocoding API"]
+    end
+
+    USER --> UI
+    API -->|"HTTP / REST"| CONTROLLER
+
+    WC <-->|"Weather Data"| WEATHER
+    GC <-->|"Location Data"| GEO
+
+    DTO -->|"JSON Response"| API
+
+    classDef user fill:#334155,stroke:#334155,color:#fff
+    classDef frontend fill:#EFF6FF,stroke:#3B82F6,color:#1E40AF
+    classDef backend fill:#F5F3FF,stroke:#8B5CF6,color:#5B21B6
+    classDef client fill:#ECFDF5,stroke:#10B981,color:#065F46
+    classDef external fill:#F8FAFC,stroke:#64748B,color:#334155
+
+    class USER user
+    class UI,PAGES,API frontend
+    class CONTROLLER,SERVICE,DTO backend
+    class WC,GC client
+    class WEATHER,GEO external
+
+    style FRONTEND fill:#F8FAFF,stroke:#93C5FD,stroke-width:1.5px
+    style BACKEND fill:#FAF8FF,stroke:#C4B5FD,stroke-width:1.5px
+    style CLIENTS fill:#F0FDF4,stroke:#86EFAC,stroke-width:1px
+    style THIRD_PARTY fill:#F8FAFC,stroke:#CBD5E1,stroke-width:1.5px
+
 🔄 How It Works
 The user searches for a city in the React application.
 The frontend sends an HTTP request to the Spring Boot backend.
