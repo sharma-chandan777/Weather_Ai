@@ -28,14 +28,12 @@ public class AirQualityService {
     public AirQualityResponse getAirQuality(String city) {
 
         try {
-
             JsonNode results = objectMapper
-                    .readTree(geocodingApiClient.searchCity(city));
+                    .readTree(geocodingApiClient.searchCity(city))
+                    .path("results");
 
             if (!results.isArray() || results.isEmpty()) {
-                throw new IllegalArgumentException(
-                        "City not found: " + city
-                );
+                throw new IllegalArgumentException("City not found: " + city);
             }
 
             JsonNode location = results.get(0);
@@ -49,33 +47,23 @@ public class AirQualityService {
                     latitude, longitude
             );
 
-            JsonNode root = objectMapper.readTree(response);
+            JsonNode current = objectMapper
+                    .readTree(response)
+                    .path("current");
 
-            JsonNode current = root.path("current");
             JsonNode airQuality = current.path("air_quality");
 
-            if (!airQuality.isObject()) {
+            if (!airQuality.isObject()
+                    || !airQuality.hasNonNull("us-epa-index")) {
                 throw new IllegalStateException(
                         "Air quality data missing from WeatherAPI"
                 );
             }
 
-            // WeatherAPI US EPA AQI
-            double aqi = airQuality.path(
-                    "us-epa-index"
-            ).asDouble(0.0);
-
-            double pm25 = airQuality.path(
-                    "pm2_5"
-            ).asDouble(0.0);
-
-            double pm10 = airQuality.path(
-                    "pm10"
-            ).asDouble(0.0);
-
-            double co = airQuality.path(
-                    "co"
-            ).asDouble(0.0);
+            double aqi = airQuality.path("us-epa-index").asDouble();
+            double pm25 = airQuality.path("pm2_5").asDouble(0);
+            double pm10 = airQuality.path("pm10").asDouble(0);
+            double co = airQuality.path("co").asDouble(0);
 
             String status = getAQIStatus(aqi);
             String description = getAQIDescription(status);
@@ -91,11 +79,6 @@ public class AirQualityService {
             );
 
         } catch (Exception e) {
-
-            System.err.println("===== AIR QUALITY ERROR =====");
-            e.printStackTrace();
-            System.err.println("=============================");
-
             throw new RuntimeException(
                     "Unable to fetch air quality for " + city, e
             );
@@ -103,38 +86,26 @@ public class AirQualityService {
     }
 
     private String getAQIStatus(double aqi) {
-
-        // US EPA AQI scale: 1 to 6
-
-        if (aqi <= 1) return "Good";
-        if (aqi <= 2) return "Moderate";
-        if (aqi <= 3) return "Poor";
-        if (aqi <= 4) return "Unhealthy";
-        if (aqi <= 5) return "Very Unhealthy";
-
-        return "Hazardous";
+        return switch ((int) aqi) {
+            case 1 -> "Good";
+            case 2 -> "Moderate";
+            case 3 -> "Poor";
+            case 4 -> "Unhealthy";
+            case 5 -> "Very Unhealthy";
+            case 6 -> "Hazardous";
+            default -> "Unknown";
+        };
     }
 
     private String getAQIDescription(String status) {
-
         return switch (status) {
-            case "Good" ->
-                    "Air quality is satisfactory and poses little to no risk.";
-
-            case "Moderate" ->
-                    "Acceptable air quality; sensitive individuals may experience slight irritation.";
-
-            case "Poor" ->
-                    "Air pollution is elevated; sensitive groups should limit prolonged outdoor activity.";
-
-            case "Unhealthy" ->
-                    "Unhealthy air quality; reduce prolonged outdoor exertion.";
-
-            case "Very Unhealthy" ->
-                    "Very unhealthy air quality; avoid prolonged outdoor activities.";
-
-            default ->
-                    "Hazardous air quality; avoid outdoor exertion and follow local health guidance.";
+            case "Good" -> "Air quality is satisfactory.";
+            case "Moderate" -> "Air quality is acceptable for most people.";
+            case "Poor" -> "Sensitive individuals should limit outdoor activity.";
+            case "Unhealthy" -> "Reduce prolonged outdoor exertion.";
+            case "Very Unhealthy" -> "Avoid prolonged outdoor activities.";
+            case "Hazardous" -> "Avoid outdoor exertion and follow health guidance.";
+            default -> "Air quality data unavailable.";
         };
     }
 }

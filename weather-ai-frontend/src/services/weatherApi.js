@@ -210,16 +210,43 @@ export async function getWeatherByCity(city = "Shimla") {
     forecastData = [];
   }
 
-  // 3. Air Quality
-  // Placeholder: live AQI API is not integrated yet.
-  const airQualityData = {
-    aqi: null,
-    status: "Unavailable",
-    description: "Live air quality data is not connected.",
-    pm25: null,
-    pm10: null,
-    co: null
-  };
+
+  // 3. Fetch Live Air Quality
+  let airQualityData;
+
+  try {
+    const aqiData = await fetchWeatherApi(
+        `/air-quality?city=${encodedCity}`
+    );
+
+    airQualityData = {
+      aqi: aqiData?.aqi ?? null,
+      status: aqiData?.status ?? "Unknown",
+      description:
+          aqiData?.description ?? "Air quality data unavailable.",
+      pm25: aqiData?.pm25 ?? null,
+      pm10: aqiData?.pm10 ?? null,
+      co: aqiData?.co ?? null
+    };
+
+    console.log("Air Quality Data:", airQualityData);
+
+  } catch (error) {
+    console.error(
+        "Air Quality API failed:",
+        error.message
+    );
+
+    airQualityData = {
+      aqi: null,
+      status: "Unavailable",
+      description: "Unable to fetch live air quality data.",
+      pm25: null,
+      pm10: null,
+      co: null
+    };
+  }
+
 
   return {
     weatherData,
